@@ -2,6 +2,7 @@
 project: https://chatgpt.com/g/g-p-6af71f94b84c8191a0cdd714e7ff16b0
 url: https://chatgpt.com/c/6af71f9b-3910-83ed-ac12-14f7f70fc929
 ---
+
 > [!IMPORTANT]
 >
 > **Historical exploration transcript.** This document is retained for provenance and is not authoritative for current behavior or agent instructions.
