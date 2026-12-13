@@ -8,6 +8,7 @@ dependencies:
   - psutil
   - jsonschema
   - python-fastjsonschema
+  - orjson
   - pyyaml
   - icu
   - numpy
