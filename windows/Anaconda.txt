@@ -1,2 +1,2 @@
-fastpysimdjson
+fastsimdjson
 flowmark
