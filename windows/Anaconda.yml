@@ -8,9 +8,7 @@ dependencies:
   - aiosqlite
   - psutil
   - m2-base
-  - m2-p7zip
   - 7zip
-  - 7za
   - ripgrep
   - gh
   - jsonschema
