@@ -64,6 +64,8 @@ where.exe link.exe
 link.exe /?
 ```
 
+When activating Conda environment, `msbuild.bat` is executed by `conda_far.bat` before Conda activation. For this reason, perform additional check when the resolved `link.exe` appears correct. Check for a Conda environment in the same directory and for presence of MSYS `link.exe` in standard relative path. If MSYS `link.exe` is found AND `__CONDA_PREFIX` is defined by `conda_far.bat`, treat this MSYS `link.exe` as detected collision.
+
 ## Check Conda ICU before building SQLite
 
 For an ICU-enabled SQLite build, activate the intended Conda prefix first. Leave `USE_ICU` unset during `conda_far.bat` activation, since the launcher calls the checker before it sets `CONDA_PREFIX`. Then run the checker again in that activated CMD session with delayed expansion enabled.
