@@ -400,6 +400,14 @@ if not exist "%_LINK_EXE:\Library\usr\bin\link.exe=%.bat" (
 )
 
 echo %WARN% Renaming the offending linker.
+
+if exist "%_LINK_EXE:~0,-4%_.exe" (
+    del /q "%_LINK_EXE:~0,-4%_.exe" || (
+        echo %ERROR% Failed to delete existing link_.exe.
+        goto :VERIFY_MS_LINKER_EXIT
+    )
+)
+
 ren "%_LINK_EXE%" "link_.exe" || (
     echo %ERROR% Failed to rename offending linker.
     goto :VERIFY_MS_LINKER_EXIT
