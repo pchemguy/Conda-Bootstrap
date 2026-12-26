@@ -135,7 +135,9 @@ During launch, repair requires a full path match with `%__CONDA_PREFIX%\Library\
 
 A failed verification stops the launcher. Success sets `DISTUTILS_USE_SDK=1` before Conda activation. A missing helper produces a warning and activation proceeds without a linker check. The `/cache` workflow returns before the helper call.
 
-The launcher clears `__CONDA_PREFIX` during cleanup. You can run `msbuild.bat` again in the activated shell to check the updated `PATH`. For an ICU-enabled SQLite build, set `USE_ICU=1` and call the checker separately **after** the prefix has been activated. The [ICU check](msbuild.md#check-conda-icu-before-building-sqlite) needs the active `CONDA_PREFIX`.
+The launcher clears `__CONDA_PREFIX` during cleanup. You can run `msbuild.bat` again in the activated shell to check the updated `PATH`.
+
+Leave `USE_ICU` unset during launch. For an ICU-enabled SQLite build, run `sqlite_msbuild.bat` from the activated shell. The build driver calls its own copy of `msbuild.bat` with `USE_ICU=1` so the [ICU check](msbuild.md#check-conda-icu-before-building-sqlite) can use the active `CONDA_PREFIX`.
 
 ## Exit status and troubleshooting
 

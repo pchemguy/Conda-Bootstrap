@@ -47,13 +47,13 @@ The checker calls the first candidate once, with `VSCMD_SKIP_SENDTELEMETRY=1`, t
 | Visual Studio environment | `VisualStudioVersion` is defined, `VCINSTALLDIR` exists, and `VSCMD_ARG_TGT_ARCH` is `x86` or `x64`. |
 | Commands | `where.exe` finds `nmake.exe`, `cl.exe`, `link.exe`, `lib.exe`, `dumpbin.exe`, and `curl.exe`. The checker reports the first path for each. A missing `tclsh.exe` gives a warning. |
 | Microsoft linker | `link.exe` and `cl.exe` resolve to the same directory. The output of `link.exe /?` contains `Microsoft (R) Incremental Linker` or `/INCREMENTAL` (case-insensitive). See the [collision workflow](#resolve-an-msys-and-msvc-linker-collision). |
-| ICU for SQLite builds | When `USE_ICU=1`, the active prefix's versioned ICU common DLLs match the MSVC target. |
+| [ICU for SQLite builds](#check-conda-icu-before-building-sqlite) | With `USE_ICU=1`, `CONDA_PREFIX` identifies an active Conda environment whose versioned ICU common DLLs match the MSVC target. |
 
 ## Resolve an MSYS and MSVC linker collision
 
 MSYS provides a file-link utility named `link.exe`. If CMD finds it before the Microsoft linker, native builds invoke the wrong program. The checker also looks for a dormant collision. The Microsoft linker may be first when the check runs, but the MSYS utility can take precedence once Conda updates `PATH`.
 
-Only `conda_far.bat` sets `__CONDA_PREFIX`. This launcher marker identifies the target installation before activation. The [ICU check](#check-conda-icu-before-building-sqlite) uses the active environment's `CONDA_PREFIX` after activation.
+Only `conda_far.bat` sets `__CONDA_PREFIX`. This launcher marker identifies the target installation before activation, while `CONDA_PREFIX` is still unset.
 
 **Verification (`:VERIFY_MS_LINKER`)**
 
@@ -91,7 +91,11 @@ You can also run `msbuild.bat` in the activated shell to verify the updated `PAT
 
 ## Check Conda ICU before building SQLite
 
-For an ICU-enabled SQLite build, activate the intended Conda prefix first. Leave `USE_ICU` unset during `conda_far.bat` activation, since the launcher calls the checker before it sets `CONDA_PREFIX`. Then run the checker again in that activated CMD session with delayed expansion enabled.
+**Run `sqlite_msbuild.bat` from an activated Conda environment when building SQLite with ICU.** The [SQLite MSVC build harness](https://github.com/pchemguy/SQLite-ICU-MinGW/tree/master/Current/MSVC) includes its own copy of `msbuild.bat`. The driver sets `USE_ICU=1` by default and calls that copy before staging ICU. The checker validates the ICU DLLs under `%CONDA_PREFIX%` on every ICU-enabled build, even when the harness can reuse staged files.
+
+Leave `USE_ICU` unset when starting `conda_far.bat`. The launcher checks MSVC before Conda sets `CONDA_PREFIX`, so an unconditional ICU check would stop activation. Running the ICU check only when `USE_ICU=1` keeps the environment checks together in one script and lets both projects use the same version of `msbuild.bat`.
+
+The build driver runs the check automatically. To run it separately for diagnostics, use the activated CMD session with delayed expansion enabled.
 
 ```bat
 set "USE_ICU=1"
@@ -99,4 +103,4 @@ call "D:\Dev\MyProject\msbuild.bat"
 echo %ERRORLEVEL%
 ```
 
-The checker inspects `%CONDA_PREFIX%\Library\bin` for names such as `icuuc76.dll`. At least one `icuuc<digits>.dll` must exist. For every match, `dumpbin.exe /nologo /headers` must report PE machine `14C` for x86 or `8664` for x64. A missing active prefix, missing DLL, unreadable machine field, or architecture mismatch fails verification. Use `set "USE_ICU="` to turn off this check for later calls in the same shell.
+The checker inspects `%CONDA_PREFIX%\Library\bin` for names such as `icuuc76.dll`. At least one `icuuc<digits>.dll` must exist. For every match, `dumpbin.exe /nologo /headers` must report PE machine `14C` for x86 or `8664` for x64. A missing active prefix, missing DLL, unreadable machine field, or architecture mismatch fails verification. After the diagnostic, use `set "USE_ICU="` to clear the switch for later standalone calls in the same shell. The SQLite driver still applies its own default.

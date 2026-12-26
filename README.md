@@ -83,7 +83,9 @@ After cache setup and **before activating the target Conda prefix**, `conda_far.
 
 During launch, `conda_far.bat` sets `__CONDA_PREFIX`. Repair requires an exact path match with `%__CONDA_PREFIX%\Library\usr\bin\link.exe`, ignoring case. The checker deletes any existing `link_.exe` in that directory, renames the validated `link.exe` to `link_.exe` and checks the newly resolved linker against the original `cl.exe` path. These file changes persist even if verification fails.
 
-On a successful check, `conda_far.bat` sets `DISTUTILS_USE_SDK=1` for setuptools and activates Conda. A failed check stops activation. With no sibling helper, the launcher warns and proceeds directly to Conda activation. The `/cache` workflow returns before either step. You can run `msbuild.bat` again in the activated shell to check the updated `PATH`. See the [launcher workflow](windows/conda_far.md#msvc-and-the-linker) and [MSVC guide](windows/msbuild.md) for diagnostics and the optional ICU check for SQLite builds.
+On a successful check, `conda_far.bat` sets `DISTUTILS_USE_SDK=1` for setuptools and activates Conda. A failed check stops activation. With no sibling helper, the launcher warns and proceeds directly to Conda activation. The `/cache` workflow returns before either step. You can run `msbuild.bat` again in the activated shell to check the updated `PATH`. See the [launcher workflow](windows/conda_far.md#msvc-and-the-linker) and [MSVC guide](windows/msbuild.md) for diagnostics.
+
+For an [ICU-enabled SQLite build](windows/msbuild.md#check-conda-icu-before-building-sqlite), leave `USE_ICU` unset during launch and run `sqlite_msbuild.bat` from the activated Conda environment. The SQLite harness calls its own copy of `msbuild.bat` to check ICU automatically.
 
 ## Linux harness
 
