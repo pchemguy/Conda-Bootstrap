@@ -423,16 +423,6 @@ if /i not "%MSYS_LINK_EXE%"=="%EXPECTED_LINK%" (
     exit /b 1
 )
 
-:: DEL accepts a directory and can remove its contents. Only repair files.
-if exist "%MSYS_LINK_EXE%\" (
-    echo %ERROR% Expected a file, found a directory: "%MSYS_LINK_EXE%".
-    exit /b 1
-)
-if exist "%~dp1link_.exe\" (
-    echo %ERROR% Expected a file, found a directory: "%~dp1link_.exe".
-    exit /b 1
-)
-
 echo %WARN% Renaming offending link.exe "%MSYS_LINK_EXE%" to link_.exe.
 if exist "%~dp1link_.exe" (
     del /q "%~dp1link_.exe"

@@ -96,7 +96,7 @@ To select a shared download cache, set `_CACHE` to an existing writable director
 
 The cache helper replaces `%LOCALAPPDATA%\pip\cache` and `%LOCALAPPDATA%\uv\cache` with junctions to the shared cache. If either path contains an ordinary directory, its contents are recursively deleted without migration.
 
-During `/preactivate`, `conda_far.bat` calls the sibling `msbuild.bat` when present. The checker can find a local MSYS `link.exe` before the new installation is on `PATH`. If the candidate's full path matches `%__CONDA_PREFIX%\Library\usr\bin\link.exe`, the checker first makes sure that neither `link.exe` nor `link_.exe` is a directory. It then deletes any existing `link_.exe` backup and renames `link.exe` to `link_.exe`. These changes persist even if verification fails.
+During `/preactivate`, `conda_far.bat` calls the sibling `msbuild.bat` when present. The checker can find a local MSYS `link.exe` before the new installation is on `PATH`. If the candidate's full path matches `%__CONDA_PREFIX%\Library\usr\bin\link.exe`, the checker deletes any existing `link_.exe` backup and renames `link.exe` to `link_.exe`. These changes persist even if verification fails.
 
 The local scan sees the base as it exists during preactivation. The main YAML requests `m2-base` later. If that update adds or restores the MSYS utility, the next normal launch checks the completed installation before activation. See the [activation and cache guide](conda_far.md) and the [MSVC collision workflow](msbuild.md#resolve-an-msys-and-msvc-linker-collision).
 

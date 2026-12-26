@@ -73,7 +73,7 @@ The checker compares the candidate's full path with the expected path below, ign
 | `__CONDA_PREFIX` defined | `%__CONDA_PREFIX%\Library\usr\bin\link.exe`. The launcher has already selected the target installation. |
 | `__CONDA_PREFIX` absent | The MSYS linker found beside this copy of `msbuild.bat` using the bootstrap pair above. If no pair exists, repair fails. |
 
-Once the paths match, the checker stops if either `link.exe` or `link_.exe` is a directory. For files, the checker **deletes any existing `link_.exe`** in the candidate's directory, then renames `link.exe` to `link_.exe`. A failed deletion or rename stops recovery. There is no rollback. If the rename fails, the old backup is lost. If the next check fails, the rename remains in effect.
+Once the paths match, the checker **deletes any existing `link_.exe`** in the candidate's directory, then renames `link.exe` to `link_.exe`. A failed deletion or rename stops recovery. There is no rollback. If the rename fails, the old backup is lost. If the next check fails, the rename remains in effect.
 
 **Re-verification**
 
