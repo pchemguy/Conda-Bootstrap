@@ -434,18 +434,14 @@ exit /b 0
 :: --------------------------------------------------------
 :: Note:
 ::     - CONDA_BAT and MAMBA_BAT are preserved for callers such as Anaconda.bat,
-::     - skip cleanup when /cache is used. 
 ::     - clear _CACHE when /preactivate is not used.
 :: --------------------------------------------------------
 
-if defined _ARG_CACHE exit /b 0
-
-if not defined _ARG_PREACTIVATE set "_CACHE="
+if not defined _ARG_CACHE if not defined _ARG_PREACTIVATE set "_CACHE="
 
 set "_ARGS="
 set "_ARG_BATCH="
 set "_ARG_PREACTIVATE="
-set "_ARG_CACHE="
 set "_ARG_NOCOLOR="
 set "_ARG_CLI="
 set "__ARG1="
@@ -455,8 +451,8 @@ set "_CONDA_EXE="
 set "_CONDA_ROOT="
 set "__CONDA_PREFIX="
 set "_DUMMY="
-set "SRC="
-set "DST="
+set "_SRC="
+set "_DST="
 set "DELAYED_EXPANSION="
 set  "INFO="
 set  "OKOK="
@@ -595,51 +591,51 @@ echo %INFO% CONDA_PKGS_DIRS          directory: "%CONDA_PKGS_DIRS%".
 echo %INFO% PIP_CACHE_DIR            directory: "%PIP_CACHE_DIR%".
 echo %INFO% UV_CACHE_DIR             directory: "%UV_CACHE_DIR%".
 
-set "SRC=%PIP_CACHE_DIR%"
-set "DST=%LOCALAPPDATA%\pip"
-if not exist "%DST%" (
-    mkdir "%DST%"
+set "_SRC=%PIP_CACHE_DIR%"
+set "_DST=%LOCALAPPDATA%\pip"
+if not exist "%_DST%" (
+    mkdir "%_DST%"
     if not "!ERRORLEVEL!"=="0" (
-        echo %ERROR% Failed to create "%DST%".
+        echo %ERROR% Failed to create "%_DST%".
         exit /b 1
     )
 )
-if exist "%DST%\cache" (
-    rmdir /S /Q "%DST%\cache"
+if exist "%_DST%\cache" (
+    rmdir /S /Q "%_DST%\cache"
     if not "!ERRORLEVEL!"=="0" (
-        echo %ERROR% Failed to remove existing "%DST%\cache".
+        echo %ERROR% Failed to remove existing "%_DST%\cache".
         exit /b 1
     )
 )
-mklink /j "%DST%\cache" "%SRC%" >nul
+mklink /j "%_DST%\cache" "%_SRC%" >nul
 if not "%ERRORLEVEL%"=="0" (
-    echo %ERROR% Failed to create directory junction "%DST%\cache" -^> "%SRC%".
+    echo %ERROR% Failed to create directory junction "%_DST%\cache" -^> "%_SRC%".
     exit /b 1
 )
-echo %INFO% Profile pip cache dir is linked: "%DST%\cache".
+echo %INFO% Profile pip cache dir is linked: "%_DST%\cache".
 
-set "SRC=%UV_CACHE_DIR%"
-set "DST=%LOCALAPPDATA%\uv"
-if not exist "%DST%" (
-    mkdir "%DST%"
+set "_SRC=%UV_CACHE_DIR%"
+set "_DST=%LOCALAPPDATA%\uv"
+if not exist "%_DST%" (
+    mkdir "%_DST%"
     if not "!ERRORLEVEL!"=="0" (
-        echo %ERROR% Failed to create "%DST%".
+        echo %ERROR% Failed to create "%_DST%".
         exit /b 1
     )
 )
-if exist "%DST%\cache" (
-    rmdir /S /Q "%DST%\cache"
+if exist "%_DST%\cache" (
+    rmdir /S /Q "%_DST%\cache"
     if not "!ERRORLEVEL!"=="0" (
-        echo %ERROR% Failed to remove existing "%DST%\cache".
+        echo %ERROR% Failed to remove existing "%_DST%\cache".
         exit /b 1
     )
 )
-mklink /j "%DST%\cache" "%SRC%" >nul
+mklink /j "%_DST%\cache" "%_SRC%" >nul
 if not "%ERRORLEVEL%"=="0" (
-    echo %ERROR% Failed to create directory junction "%DST%\cache" -^> "%SRC%".
+    echo %ERROR% Failed to create directory junction "%_DST%\cache" -^> "%_SRC%".
     exit /b 1
 )
-echo %INFO% Profile uv cache dir is linked: "%DST%\cache".
+echo %INFO% Profile uv cache dir is linked: "%_DST%\cache".
 
 :: --------------------------------------------------------
 :: Git
