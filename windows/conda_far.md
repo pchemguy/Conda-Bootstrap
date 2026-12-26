@@ -129,13 +129,13 @@ Both `/cache` and full activation configure the same cache paths. They create ju
 
 ### MSVC and the linker
 
-The launcher delegates linker detection and recovery to the sibling `msbuild.bat`. It calls the checker after cache setup and before `condabin\conda.bat activate`. The checker tests the linker already visible to CMD at that point. To check the linker a build will use after Conda changes `PATH`, call `msbuild.bat` again in the activated shell.
+The launcher sets `__CONDA_PREFIX` to the installation selected by `_CONDA_PREFIX` or, by default, `Anaconda` beside the launcher. In activation modes it calls its sibling `msbuild.bat` once after cache setup and before `condabin\conda.bat activate`. The checker independently looks for a local bootstrap script and its matching MSYS `link.exe`. This lets it detect a potential collision while CMD still resolves the Microsoft linker.
 
-If the first `link.exe` is the MSYS utility, the checker attempts a rename to `link_.exe` only when it finds a matching local bootstrap batch file. An existing backup blocks the rename. After a rename, the resolved linker must identify as Microsoft's and share a directory with `cl.exe`. See the [MSVC collision workflow](msbuild.md#resolve-an-msys-and-msvc-linker-collision) for the path test and diagnostic commands.
+During launch, repair requires a full path match with `%__CONDA_PREFIX%\Library\usr\bin\link.exe`. On a match, the checker deletes any existing `link_.exe` in that directory, renames the validated `link.exe` to `link_.exe` and resolves `link.exe` again. The Microsoft linker must share the original compiler's directory and pass the help check. See the [MSVC collision workflow](msbuild.md#resolve-an-msys-and-msvc-linker-collision) for the path checks and diagnostic commands.
 
 A failed verification stops the launcher. Success sets `DISTUTILS_USE_SDK=1` before Conda activation. A missing helper produces a warning and activation proceeds without a linker check. The `/cache` workflow returns before the helper call.
 
-For an ICU-enabled SQLite build, set `USE_ICU=1` and call the checker separately **after** the prefix has been activated. The [ICU check](msbuild.md#check-conda-icu-before-building-sqlite) needs the active `CONDA_PREFIX`.
+The launcher clears `__CONDA_PREFIX` during cleanup. You can run `msbuild.bat` again in the activated shell to check the updated `PATH`. For an ICU-enabled SQLite build, set `USE_ICU=1` and call the checker separately **after** the prefix has been activated. The [ICU check](msbuild.md#check-conda-icu-before-building-sqlite) needs the active `CONDA_PREFIX`.
 
 ## Exit status and troubleshooting
 

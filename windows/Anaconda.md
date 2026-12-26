@@ -96,7 +96,7 @@ To select a shared download cache, set `_CACHE` to an existing writable director
 
 The cache helper replaces `%LOCALAPPDATA%\pip\cache` and `%LOCALAPPDATA%\uv\cache` with junctions to the shared cache. If either path contains an ordinary directory, its contents are recursively deleted without migration.
 
-During preactivation, the sibling MSVC checker can rename the `link.exe` already visible to CMD if it detects a collision and finds a matching local bootstrap file. This change, like the cache changes and downloads, persists after the bootstrap returns. See the [activation and cache guide](conda_far.md) and the [MSVC collision workflow](msbuild.md#resolve-an-msys-and-msvc-linker-collision).
+During `/preactivate`, `conda_far.bat` calls the sibling `msbuild.bat` when present. The checker can find a local MSYS `link.exe` before the new installation is on `PATH`. If the candidate's full path matches `%__CONDA_PREFIX%\Library\usr\bin\link.exe`, the checker deletes any existing `link_.exe` in that directory and renames `link.exe` to `link_.exe`. These changes persist even if verification fails. See the [activation and cache guide](conda_far.md) and the [MSVC collision workflow](msbuild.md#resolve-an-msys-and-msvc-linker-collision).
 
 ## Exit status and recovery
 
@@ -106,7 +106,7 @@ During preactivation, the sibling MSVC checker can rename the `link.exe` already
 | A full build fails after Python was created | Record the first failing command. Preserve the partial prefix by moving it aside before starting a fresh bootstrap. A plain rerun would take the existing-Python shortcut. |
 | A cached tool fails its version check or extraction | Check the exact path printed in the log. Move the affected executable or archive aside to trigger a fresh download or extraction. A cached uv ZIP is reused if only `uv.exe` is missing. |
 | The launcher finds an existing Python or Conda environment | Inspect `set CONDA_PREFIX`, `where.exe python.exe`, and `where.exe conda.bat` in the launching prompt. A Windows app execution alias for Python also counts. |
-| MSVC verification fails before Conda activation | Read the first failed tool check. For a linker collision, compare the first results from `where.exe cl.exe` and `where.exe link.exe` in the affected session. See [MSVC verification](msbuild.md#what-verification-checks). |
+| MSVC verification fails before Conda activation | Read the first failed tool check. For a path mismatch, compare the expected and detected paths in the log. For a collision in the current shell, compare the first results from `where.exe cl.exe` and `where.exe link.exe` in the affected session. See [MSVC verification](msbuild.md#what-verification-checks). |
 | A dependency or export fails | Use the first nonzero command status and the file or tool named immediately above it. Earlier installations and any exports already written remain on disk. |
 
 The bootstrap returns `0` for a successful full run, a successful `/init` run, or the existing-interpreter shortcut. Setup errors return a nonzero status, often the failing tool's exit code. For example, a calling batch file beside the copied bootstrap can pass the status back to its caller. Use `/q` here only when automatic removal of `%APPDATA%\mamba` is intended.
