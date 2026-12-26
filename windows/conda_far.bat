@@ -48,6 +48,10 @@
 ::      - Colorized output can be disabled by defining NOCOLOR=1 or NO_COLOR=1.
 :: ============================================================================
 
+:: ============================================================================ MAIN BEGIN
+:: ============================================================================
+:MAIN
+
 set "FINAL_EXIT_CODE=0"
 set "EXIT_STATUS=1"
 
@@ -277,6 +281,7 @@ set "_FARMANAGER="
 goto :CLEANUP
 
 :START_CMD_SHELL
+
 echo %WARN% FAR Manager (far.bat / far.exe) not found on PATH. Opening interactive cmd.exe session...
 call :CLEAR_VARS
 cmd.exe /E:ON /V:ON /K cd /d "%CONDA_PREFIX%"
@@ -284,6 +289,7 @@ set "FINAL_EXIT_CODE=%ERRORLEVEL%"
 goto :CLEANUP
 
 :RUN_CLI
+
 echo %INFO% Running "!_ARG_CLI!"
 set "_RUN_CMD=%_ARG_CLI%"
 call :CLEAR_VARS
@@ -294,36 +300,24 @@ if not "%FINAL_EXIT_CODE%"=="0" (
     call :COLOR_SCHEME
     echo %ERROR% CLI command failed with exit code %FINAL_EXIT_CODE%.
 )
-goto :CLEANUP
+
+:CLEANUP
+:: --- Clean up; prefer as the primary script exit point ---
+:: To exit script, set FINAL_EXIT_CODE and goto CLEANUP
+
+call :CLEAR_VARS
+
+:MAIN_EXIT
+
+if not defined FINAL_EXIT_CODE set "FINAL_EXIT_CODE=0"
+set "FINAL_EXIT_CODE=" & exit /b %FINAL_EXIT_CODE%
 :: ============================================================================
-:: ============================================================================
-:: ============================================================================
+:: ============================================================================ MAIN END
 
 
-:: ============================================================================ COLOR_SCHEME BEGIN
 :: ============================================================================
-:COLOR_SCHEME
-:: ---------------------------------------------------------------------
-:: Color Scheme (with NOCOLOR fallback)
-:: ---------------------------------------------------------------------
-
-if defined _ARG_NOCOLOR set "NOCOLOR=1"
-if defined NO_COLOR set "NOCOLOR=1"
-if defined NOCOLOR (
-    set  "INFO= [INFO]  "
-    set  "OKOK= [-OK-]  "
-    set  "WARN= [WARN]  "
-    set "ERROR= [ERROR] "
-) else (
-    set  "INFO=[100;92m [INFO]  [0m"
-    set  "OKOK=[103;94m [-OK-]  [0m"
-    set  "WARN=[106;35m [WARN]  [0m"
-    set "ERROR=[105;34m [ERROR] [0m"
-)
-
-exit /b 0
 :: ============================================================================
-:: ============================================================================ COLOR_SCHEME END
+:: ============================================================================
 
 
 :: ============================================================================ PARSE_ARGS BEGIN
@@ -413,6 +407,7 @@ shift
 goto :PARSE_NEXT_ARG
 
 :VALIDATE_ARG_CLI
+
 if not defined _ARG_CLI (
     echo %ERROR% CLI argument cannot be empty. Aborting...
     set "__ARG1="
@@ -433,20 +428,20 @@ exit /b 0
 :: ============================================================================ PARSE_ARGS END
 
 
-:: ============================================================================ CLEANUP BEGIN
+:: ============================================================================ CLEAR_VARS BEGIN
 :: ============================================================================
-:: --- Clean up; prefer as the primary script exit point ---
-:: To exit script, set FINAL_EXIT_CODE and goto CLEANUP
-:: Note: CONDA_BAT and MAMBA_BAT are preserved for callers such as Anaconda.bat,
-:: and _CACHE is preserved when /cache or /preactivate is used.
-
-:CLEANUP
-call :CLEAR_VARS
-if not defined FINAL_EXIT_CODE set "FINAL_EXIT_CODE=0"
-set "FINAL_EXIT_CODE=" & exit /b %FINAL_EXIT_CODE%
-
 :CLEAR_VARS
-if not defined _ARG_CACHE if not defined _ARG_PREACTIVATE set "_CACHE="
+:: --------------------------------------------------------
+:: Note:
+::     - CONDA_BAT and MAMBA_BAT are preserved for callers such as Anaconda.bat,
+::     - skip cleanup when /cache is used. 
+::     - clear _CACHE when /preactivate is not used.
+:: --------------------------------------------------------
+
+if defined _ARG_CACHE exit /b 0
+
+if not defined _ARG_PREACTIVATE set "_CACHE="
+
 set "_ARGS="
 set "_ARG_BATCH="
 set "_ARG_PREACTIVATE="
@@ -470,7 +465,7 @@ set "ERROR="
 set "EXIT_STATUS="
 exit /b 0
 :: ============================================================================
-:: ============================================================================ CLEANUP END
+:: ============================================================================ CLEAR_VARS END
 
 
 :: ============================================================================ CACHE_DIR BEGIN
@@ -479,6 +474,7 @@ exit /b 0
 :: --------------------------------------------------------
 :: Temp directory
 :: --------------------------------------------------------
+
 echo:
 if exist "%~d0\Temp" (
     set "TEMP=%~d0\Temp"
@@ -514,6 +510,7 @@ if exist "%~d0\CACHE" (
 :: --------------------------------------------------------
 :: Verify file system access
 :: --------------------------------------------------------
+
 set "_DUMMY=%_CACHE%\$$$_DELETEME_ACCESS_CHECK_$$$"
 if exist "%_DUMMY%" (
     rmdir /Q /S "%_DUMMY%"
@@ -870,3 +867,29 @@ set "_PYTHON="
 exit /b 1
 :: ============================================================================
 :: ============================================================================ NO_ROOT_ENVIRONMENT END
+
+
+:: ============================================================================ COLOR_SCHEME BEGIN
+:: ============================================================================
+:COLOR_SCHEME
+:: ---------------------------------------------------------------------
+:: Color Scheme (with NOCOLOR fallback)
+:: ---------------------------------------------------------------------
+
+if defined _ARG_NOCOLOR set "NOCOLOR=1"
+if defined NO_COLOR set "NOCOLOR=1"
+if defined NOCOLOR (
+    set  "INFO= [INFO]  "
+    set  "OKOK= [-OK-]  "
+    set  "WARN= [WARN]  "
+    set "ERROR= [ERROR] "
+) else (
+    set  "INFO=[100;92m [INFO]  [0m"
+    set  "OKOK=[103;94m [-OK-]  [0m"
+    set  "WARN=[106;35m [WARN]  [0m"
+    set "ERROR=[105;34m [ERROR] [0m"
+)
+
+exit /b 0
+:: ============================================================================
+:: ============================================================================ COLOR_SCHEME END
