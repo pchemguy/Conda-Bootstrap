@@ -53,6 +53,7 @@
 :MAIN
 
 set "FINAL_EXIT_CODE=0"
+set "EXIT_STATUS=1"
 
 :: --- Escape sequence templates for color coded console output ---
 
@@ -79,6 +80,16 @@ echo %WARN% CLI: "%~f0" %*
 echo ==========================================================================
 echo:
 
+:: --- Default Conda Prefix ---
+
+if defined _CONDA_PREFIX (
+    set "__CONDA_PREFIX=%_CONDA_PREFIX:"=%"
+) else (
+    set "__CONDA_PREFIX=%~dp0Anaconda"
+)
+set "CONDA_BAT=%__CONDA_PREFIX%\condabin\conda.bat"
+set "MAMBA_BAT=%__CONDA_PREFIX%\condabin\mamba.bat"
+
 :: --- Make sure cmd.exe delayed expansion is enabled by default ---
 
 call :CHECK_DELAYED_EXPANSION
@@ -92,16 +103,6 @@ if not "%ERRORLEVEL%"=="0" (
     rem --- Delayed Expansion is disabled, running in interactive mode (no arguments supplied) ---
     setlocal EnableDelayedExpansion EnableExtensions
 )
-
-:: --- Assign the launcher marker after any interactive SETLOCAL ---
-
-if defined _CONDA_PREFIX (
-    set "__CONDA_PREFIX=%_CONDA_PREFIX:"=%"
-) else (
-    set "__CONDA_PREFIX=%~dp0Anaconda"
-)
-set "CONDA_BAT=%__CONDA_PREFIX%\condabin\conda.bat"
-set "MAMBA_BAT=%__CONDA_PREFIX%\condabin\mamba.bat"
 
 :: --- Base / Root environment guard (fail fast before modifying disk) ---
 
@@ -135,9 +136,10 @@ if not defined _ARG_CACHE (
 :: --- Determine cache directory ---
 
 call :CACHE_DIR
-if not "%ERRORLEVEL%"=="0" (
-    set "FINAL_EXIT_CODE=%ERRORLEVEL%"
+set "EXIT_STATUS=%ERRORLEVEL%"
+if not "%EXIT_STATUS%"=="0" (
     echo %ERROR% Failed to configure CACHE directory. Aborting...
+    set "FINAL_EXIT_CODE=%EXIT_STATUS%"
     goto :CLEANUP
 )
 if not defined _CACHE (
@@ -233,10 +235,11 @@ echo:
 for %%F in ("%~dp0config_*.bat") do (
     echo %INFO% Loading "%%~F"
     call "%%~F"
-    set "FINAL_EXIT_CODE=!ERRORLEVEL!"
+    set "EXIT_STATUS=!ERRORLEVEL!"
     call :COLOR_SCHEME
-    if not "!FINAL_EXIT_CODE!"=="0" (
+    if not "!EXIT_STATUS!"=="0" (
         echo %ERROR% Aborting due to failing to apply "%%~F" settings.
+        set "FINAL_EXIT_CODE=!EXIT_STATUS!"
         goto :CLEANUP
     )
 )
@@ -430,8 +433,8 @@ exit /b 0
 :CLEAR_VARS
 :: --------------------------------------------------------
 :: Note:
-::     - CONDA_BAT and MAMBA_BAT are preserved for callers such as Anaconda.bat.
-::     - /cache and /preactivate also return the selected _CACHE directory.
+::     - CONDA_BAT and MAMBA_BAT are preserved for callers such as Anaconda.bat,
+::     - clear _CACHE when /preactivate is not used.
 :: --------------------------------------------------------
 
 if not defined _ARG_CACHE if not defined _ARG_PREACTIVATE set "_CACHE="
@@ -456,6 +459,7 @@ set  "INFO="
 set  "OKOK="
 set  "WARN="
 set "ERROR="
+set "EXIT_STATUS="
 exit /b 0
 :: ============================================================================
 :: ============================================================================ CLEAR_VARS END
