@@ -106,7 +106,9 @@ Option names are case-insensitive. The parser accepts `/`, `-`, or `--` prefixes
 5. Call the selected `condabin\conda.bat` with `activate`. Use `PYTHON_HOME` as a fallback if the wrapper leaves `CONDA_PREFIX` unset. Check for `python.exe` under the resulting prefix and obtain `PYTHON_VERSION` from `python.exe --version`.
 6. Check for the bundled JVM, run local configuration scripts, and continue in the selected mode.
 
-Successful `/batch` and `/preactivate` leave the activated environment and wrapper paths available to the caller. `/cache` and `/preactivate` also return the cache root as `_CACHE`. The launcher returns its status through `ERRORLEVEL`. It uses `_SRC` and `_DST` for junction setup. The launcher and checker preserve the caller's `SRC`, `DST` and `EXIT_STATUS`.
+Successful `/batch` and `/preactivate` leave the activated environment and wrapper paths available to the caller. `/cache` and `/preactivate` also return the cache root as `_CACHE`. The launcher uses `_SRC` and `_DST` for junction setup, preserving the caller's `SRC` and `DST`.
+
+Read `ERRORLEVEL` immediately after the launcher returns. When the launcher calls `msbuild.bat`, the checker overwrites `EXIT_STATUS` with its own result. A later activation step or `/cli` command can return a different status.
 
 Cleanup clears parsed arguments and the diagnostic labels `INFO`, `OKOK`, `WARN`, and `ERROR` in the current scope.
 

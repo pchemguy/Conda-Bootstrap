@@ -40,7 +40,7 @@ If `VSINSTALLDIR` is defined, the checker goes straight to verification. To sele
 
 For a checker at `D:\Projects\Example\msbuild.bat`, the third search root in step 2 is `D:\dev\Microsoft Visual Studio`.
 
-The checker calls the first candidate once, with `VSCMD_SKIP_SENDTELEMETRY=1`, then verifies the resulting shell. The vendor script's environment changes, the telemetry setting, and the checker's top-level variables remain in the caller's scope. Set `NO_COLOR=1` or `NOCOLOR=1` for plain diagnostics.
+The checker calls the first candidate once, with `VSCMD_SKIP_SENDTELEMETRY=1`, then verifies the resulting shell. The vendor script's environment changes, the telemetry setting, and the checker's top-level variables remain in the caller's scope. The checker overwrites `EXIT_STATUS` with the final verification result. Use `ERRORLEVEL` immediately after `call msbuild.bat` to test that result. Set `NO_COLOR=1` or `NOCOLOR=1` for plain diagnostics.
 
 ## What verification checks
 
