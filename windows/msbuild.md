@@ -6,6 +6,8 @@
 
 **For a project Conda environment**, run [conda_far.bat](conda_far.md). The launcher calls its sibling `msbuild.bat` once after cache setup and before activating the target prefix. With `/cache`, the launcher returns before this step. If the checker is missing, the launcher warns and continues with activation. A failed check stops activation. On success, the launcher sets `DISTUTILS_USE_SDK=1` so setuptools can reuse the prepared toolchain.
 
+**Before running the checker**, preserve any MSYS `link_.exe` backup you need. [Linker repair](#resolve-an-msys-and-msvc-linker-collision) can replace that file even during a standalone check if the active linker matches the local bootstrap pair. A later verification failure does not undo the change.
+
 **For a standalone build**, start CMD with `cmd.exe /E:ON /V:ON` and run the following from the directory containing your copy of the harness. Command extensions and delayed expansion must be enabled when the checker starts.
 
 ```bat
@@ -47,7 +49,7 @@ The checker calls the first candidate once, with `VSCMD_SKIP_SENDTELEMETRY=1`, t
 | Visual Studio environment | `VisualStudioVersion` is defined, `VCINSTALLDIR` exists, and `VSCMD_ARG_TGT_ARCH` is `x86` or `x64`. |
 | Commands | `where.exe` finds `nmake.exe`, `cl.exe`, `link.exe`, `lib.exe`, `dumpbin.exe`, and `curl.exe`. The checker reports the first path for each. A missing `tclsh.exe` gives a warning. |
 | Microsoft linker | `link.exe` and `cl.exe` resolve to the same directory. The output of `link.exe /?` contains `Microsoft (R) Incremental Linker` or `/INCREMENTAL` (case-insensitive). See the [collision workflow](#resolve-an-msys-and-msvc-linker-collision). |
-| [ICU for SQLite builds](#check-conda-icu-before-building-sqlite) | With `USE_ICU=1`, `CONDA_PREFIX` identifies an active Conda environment whose versioned ICU common DLLs match the MSVC target. |
+| [ICU for SQLite builds](#check-conda-icu-before-building-sqlite) | With `USE_ICU=1`, the checker has a sibling `sqlite_msbuild.bat` and no sibling `conda_far.bat`. `CONDA_PREFIX` identifies an active Conda environment whose versioned ICU common DLLs match the MSVC target. |
 
 ## Resolve an MSYS and MSVC linker collision
 
@@ -71,7 +73,7 @@ The checker compares the candidate's full path with the expected path below, ign
 | `__CONDA_PREFIX` defined | `%__CONDA_PREFIX%\Library\usr\bin\link.exe`. The launcher has already selected the target installation. |
 | `__CONDA_PREFIX` absent | The MSYS linker found beside this copy of `msbuild.bat` using the bootstrap pair above. If no pair exists, repair fails. |
 
-Once the paths match, the checker **deletes any existing `link_.exe`** in the candidate's directory, then renames `link.exe` to `link_.exe`. A failed deletion or rename stops recovery. There is no rollback. If the rename fails, the old backup is lost. If the next check fails, the rename remains in effect.
+Once the paths match, the checker stops if either `link.exe` or `link_.exe` is a directory. For files, the checker **deletes any existing `link_.exe`** in the candidate's directory, then renames `link.exe` to `link_.exe`. A failed deletion or rename stops recovery. There is no rollback. If the rename fails, the old backup is lost. If the next check fails, the rename remains in effect.
 
 **Re-verification**
 
@@ -93,9 +95,11 @@ You can also run `msbuild.bat` in the activated shell to verify the updated `PAT
 
 **Run `sqlite_msbuild.bat` from an activated Conda environment when building SQLite with ICU.** The [SQLite MSVC build harness](https://github.com/pchemguy/SQLite-ICU-MinGW/tree/master/Current/MSVC) includes its own copy of `msbuild.bat`. The driver sets `USE_ICU=1` by default and calls that copy before staging ICU. The checker validates the ICU DLLs under `%CONDA_PREFIX%` on every ICU-enabled build, even when the harness can reuse staged files.
 
-Leave `USE_ICU` unset when starting `conda_far.bat`. The launcher checks MSVC before Conda sets `CONDA_PREFIX`, so an unconditional ICU check would stop activation. Running the ICU check only when `USE_ICU=1` keeps the environment checks together in one script and lets both projects use the same version of `msbuild.bat`.
+Leave `USE_ICU` unset when starting `Anaconda.bat` or `conda_far.bat`. The launcher checks MSVC before Conda sets `CONDA_PREFIX`, so an unconditional ICU check would stop activation. Enabling ICU verification only for `USE_ICU=1` lets both projects use one checker without maintaining a SQLite-specific variant or splitting the environment checks across scripts.
 
-The build driver runs the check automatically. To run it separately for diagnostics, use the activated CMD session with delayed expansion enabled.
+With `USE_ICU=1`, this version of `msbuild.bat` checks its own directory before inspecting DLLs. It requires `sqlite_msbuild.bat` beside `msbuild.bat` and rejects a sibling `conda_far.bat`. Changing the working directory cannot satisfy this check. The [checker in the SQLite harness at `f00089d`](https://github.com/pchemguy/SQLite-ICU-MinGW/blob/f00089de4ac957a1e6dda3a9154d5b1d61ad7ce5/Current/MSVC/msbuild.bat#L449) goes directly to the active prefix and DLL checks.
+
+The build driver runs the check automatically. To run it separately for diagnostics, use the checker in the SQLite MSVC directory from an activated CMD session with delayed expansion enabled. In this example `D:\Dev\MyProject` stands for that directory, containing `sqlite_msbuild.bat` and its companion `msbuild.bat`.
 
 ```bat
 set "USE_ICU=1"

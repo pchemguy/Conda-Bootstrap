@@ -42,7 +42,7 @@ Copy the **contents** of [windows/](windows/) into the local directory that will
 
 **Before the first run, check the shared cache paths.** The harness redirects `%LOCALAPPDATA%\pip\cache` and `%LOCALAPPDATA%\uv\cache` to a shared cache using junctions. It deletes the contents of ordinary directories at those paths. To select the shared cache, set `_CACHE` to an existing writable directory before running the bootstrap. If `%APPDATA%\mamba` exists, the Conda bootstrap pauses before recursively deleting it. `/q` skips that pause.
 
-On x64 Windows, open a Command Prompt without an active Python or Conda environment. The bootstrap uses `curl.exe` and `tar.exe`.
+On x64 Windows, open a Command Prompt without an active Python or Conda environment. The bootstrap uses `curl.exe` and `tar.exe`. Leave `USE_ICU` unset for bootstrap and activation. If you previously enabled it for a SQLite diagnostic, clear it with `set "USE_ICU="`.
 
 ```bat
 cd /d D:\Dev\MyProject
@@ -53,7 +53,7 @@ Anaconda.bat
 
 ### Work in the environment
 
-From the directory containing the copied harness, run the launcher each time you need an interactive session.
+For each interactive session, start in a clean CMD prompt in the directory containing the copied harness.
 
 ```bat
 conda_far.bat
@@ -69,7 +69,7 @@ if not "%ERRORLEVEL%"=="0" exit /b %ERRORLEVEL%
 python --version
 ```
 
-To run a single command, use `conda_far.bat /cli "python --version"` in a CMD session started with `cmd.exe /E:ON /V:ON`. The launcher returns the command’s exit status. See the [activation guide](windows/conda_far.md) for the other modes and configuration hooks.
+To run a single command, use `conda_far.bat /cli "python --version"` in a CMD session started with `cmd.exe /E:ON /V:ON`. The launcher returns the command’s exit status and leaves the caller activated. To limit activation to one command, use `setlocal` in a calling batch file as above. See the [activation guide](windows/conda_far.md) for the other modes and configuration hooks.
 
 ### Bootstrap and activation details
 
@@ -81,11 +81,11 @@ After cache setup and **before activating the target Conda prefix**, `conda_far.
 
 **MSYS and MSVC both provide `link.exe`.** The MSYS file-link utility can shadow Microsoft's linker in CMD. The checker requires the Microsoft linker beside the active `cl.exe`. It also looks for a conflict that Conda activation could introduce. For example, it checks for `Anaconda.bat` and `Anaconda\Library\usr\bin\link.exe` beside the checker even while CMD still finds the Microsoft linker.
 
-During launch, `conda_far.bat` sets `__CONDA_PREFIX`. Repair requires an exact path match with `%__CONDA_PREFIX%\Library\usr\bin\link.exe`, ignoring case. The checker deletes any existing `link_.exe` in that directory, renames the validated `link.exe` to `link_.exe` and checks the newly resolved linker against the original `cl.exe` path. These file changes persist even if verification fails.
+During launch, `conda_far.bat` sets `__CONDA_PREFIX`. Repair requires an exact path match with `%__CONDA_PREFIX%\Library\usr\bin\link.exe`, ignoring case. The checker rejects directories named `link.exe` or `link_.exe`. For a matching file it deletes any existing `link_.exe` in that directory, renames the validated `link.exe` to `link_.exe` and checks the newly resolved linker against the original `cl.exe` path. These file changes persist even if verification fails.
 
 On a successful check, `conda_far.bat` sets `DISTUTILS_USE_SDK=1` for setuptools and activates Conda. A failed check stops activation. With no sibling helper, the launcher warns and proceeds directly to Conda activation. The `/cache` workflow returns before either step. You can run `msbuild.bat` again in the activated shell to check the updated `PATH`. See the [launcher workflow](windows/conda_far.md#msvc-and-the-linker) and [MSVC guide](windows/msbuild.md) for diagnostics.
 
-For an [ICU-enabled SQLite build](windows/msbuild.md#check-conda-icu-before-building-sqlite), leave `USE_ICU` unset during launch and run `sqlite_msbuild.bat` from the activated Conda environment. The SQLite harness calls its own copy of `msbuild.bat` to check ICU automatically.
+For an [ICU-enabled SQLite build](windows/msbuild.md#check-conda-icu-before-building-sqlite), leave `USE_ICU` unset during launch and run `sqlite_msbuild.bat` from the activated Conda environment. The SQLite harness automatically calls the `msbuild.bat` beside `sqlite_msbuild.bat`. Use that copy for ICU diagnostics as well.
 
 ## Linux harness
 

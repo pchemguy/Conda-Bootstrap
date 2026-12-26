@@ -4,15 +4,14 @@
 :: Call from CMD with command extensions and delayed expansion enabled.
 :: Verify an active x86/x64 MSVC environment or locate and call vcvars64.bat.
 :: Final verification returns 0 on success or 1 on failure.
-:: For SQLite builds, USE_ICU=1 also checks DLLs in the active Conda prefix.
+:: For USE_ICU=1, run the copy beside sqlite_msbuild.bat, without a sibling
+:: conda_far.bat, from an activated Conda environment.
 :: See msbuild.md for discovery, linker collision recovery, and usage.
 :: ============================================================================
 
 :: ============================================================================ MAIN BEGIN
 :: ============================================================================
 :MAIN
-
-set "EXIT_STATUS=0"
 
 call :COLOR_SCHEME
 
@@ -27,7 +26,6 @@ echo ===========================================================================
 echo ====================================================================================
 echo:
 
-set "EXIT_STATUS=0"
 set "_VCVARS="
 set "VCVARS64=VC\Auxiliary\Build\vcvars64.bat"
 
@@ -37,8 +35,6 @@ echo %INFO% MSBuild: Checking if MSBuild environment is already activated...
 if defined VSINSTALLDIR (
     echo %INFO% MSBuild: VSINSTALLDIR points to "%VSINSTALLDIR%".
     echo %OKOK% MSBuild: MSBuild environment already active. Skipping activation.
-    call :VERIFY_ACTIVATION
-    set "EXIT_STATUS=!ERRORLEVEL!"
     goto :MAIN_EXIT
 ) else (
     echo %INFO% MSBuild: Proceeding to MSBuild search.
@@ -51,12 +47,12 @@ if defined VSINSTALLDIR (
 
 call :VCVARS_CHECK || call :MSVS_LOCATIONS || call :MSBUILD_LOCATIONS
 if defined _VCVARS call :MSBUILD_ACTIVATION
-call :VERIFY_ACTIVATION & (set "EXIT_STATUS=!ERRORLEVEL!")
 
 :MAIN_EXIT
 
-if not defined EXIT_STATUS (set "EXIT_STATUS=0")
-exit /b %EXIT_STATUS%
+:: Verification owns its local EXIT_STATUS. Return its result to the caller.
+call :VERIFY_ACTIVATION
+exit /b %ERRORLEVEL%
 :: ============================================================================
 :: ============================================================================ MAIN END
 
@@ -427,6 +423,16 @@ if /i not "%MSYS_LINK_EXE%"=="%EXPECTED_LINK%" (
     exit /b 1
 )
 
+:: DEL accepts a directory and can remove its contents. Only repair files.
+if exist "%MSYS_LINK_EXE%\" (
+    echo %ERROR% Expected a file, found a directory: "%MSYS_LINK_EXE%".
+    exit /b 1
+)
+if exist "%~dp1link_.exe\" (
+    echo %ERROR% Expected a file, found a directory: "%~dp1link_.exe".
+    exit /b 1
+)
+
 echo %WARN% Renaming offending link.exe "%MSYS_LINK_EXE%" to link_.exe.
 if exist "%~dp1link_.exe" (
     del /q "%~dp1link_.exe"
@@ -455,10 +461,11 @@ set "VALID_ENV="
 if exist "%~dp0sqlite_msbuild.bat" if not exist "%~dp0conda_far.bat" (
     set "VALID_ENV=1"
     echo %INFO% Processing USE_ICU=1.
-) 
+)
 if not "%VALID_ENV%"=="1" (
     echo %ERROR% USE_ICU=1, but either sqlite_msbuild.bat is not found or conda_far.bat is found.
-    echo %WARN% Execute caller from a proper clean environment.
+    echo %WARN% Use the checker beside sqlite_msbuild.bat in an activated Conda environment.
+    echo %WARN% Clear USE_ICU before bootstrap or activation.
     endlocal & exit /b 1
 )
 

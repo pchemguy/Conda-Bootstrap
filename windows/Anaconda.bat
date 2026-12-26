@@ -905,6 +905,16 @@ echo ===========================================================================
 echo:
 
 :: --------------------------------------------------------
+:: The sibling checker runs before activation. Detect a misplaced SQLite
+:: switch before creating a partial prefix that the next run would skip.
+:: --------------------------------------------------------
+if "%USE_ICU%"=="1" if exist "%~dp0msbuild.bat" (
+    echo %ERROR% USE_ICU=1 is for SQLite builds after Conda activation.
+    echo %INFO% Run set "USE_ICU=" before starting the bootstrap.
+    exit /b 1
+)
+
+:: --------------------------------------------------------
 :: NVIDIA GPU Driver Information
 :: --------------------------------------------------------
 echo %WARN% PREREQS - NVIDIA GPU
