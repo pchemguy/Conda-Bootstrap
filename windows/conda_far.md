@@ -32,7 +32,10 @@ A successful call returns `0` and leaves the selected cache root in `_CACHE` for
 call conda_far.bat
 ```
 
-After setup, the script looks for `far.bat` first and `far.exe` second. It includes the activated prefix in the FAR launch command. If neither launcher is found, it opens an interactive CMD and changes to `CONDA_PREFIX`. In this no-argument workflow, the script enables delayed expansion locally if needed. When it does, the child inherits the activated environment and the local scope ends when the script returns. If delayed expansion was already enabled, the parent remains activated after FAR or the child CMD exits.
+After setup, the script looks for `far.bat` first and `far.exe` second. It includes the activated prefix in the FAR launch command. If neither launcher is found, it opens an interactive CMD and changes to `CONDA_PREFIX`. The child inherits the activated environment. What remains in the parent depends on the initial CMD setting.
+
+- **Delayed expansion off (`/V:OFF`).** The launcher sets `__CONDA_PREFIX`, `CONDA_BAT` and `MAMBA_BAT` before it runs `setlocal EnableDelayedExpansion EnableExtensions`. When the launcher returns, activation ends and CMD restores the values set before `setlocal`. The parent retains the launcher marker and wrapper paths even though Conda is inactive.
+- **Delayed expansion on (`/V:ON`).** The launcher uses the caller's scope. After FAR or the child CMD exits, the parent remains activated and the launcher marker has been cleared.
 
 ### Activate the caller for a build
 
@@ -99,7 +102,7 @@ Option names are case-insensitive. The parser accepts `/`, `-`, or `--` prefixes
 
 ## Setup order and results
 
-1. Parse options, check delayed expansion, then select the prefix.
+1. Parse options, select the prefix and set the wrapper paths. Then check delayed expansion. Only a no-argument launch can enable it locally.
 2. Check for an active or visible Python or Conda environment. For activation modes, verify the three required installation files.
 3. Configure cache directories and junctions. `/cache` returns at this point. Activation modes continue to the optional MSVC check.
 4. Call the sibling `msbuild.bat` when present. A missing file produces a warning and skips MSVC setup. A nonzero result aborts activation. Success sets `DISTUTILS_USE_SDK=1` for builds that reuse the configured toolchain.
@@ -108,9 +111,9 @@ Option names are case-insensitive. The parser accepts `/`, `-`, or `--` prefixes
 
 Successful `/batch` and `/preactivate` leave the activated environment and wrapper paths available to the caller. `/cache` and `/preactivate` also return the cache root as `_CACHE`. The launcher uses `_SRC` and `_DST` for junction setup, preserving the caller's `SRC` and `DST`.
 
-Read `ERRORLEVEL` immediately after the launcher returns. When the launcher calls `msbuild.bat`, the checker overwrites `EXIT_STATUS` with its own result. A later activation step or `/cli` command can return a different status.
+Read `ERRORLEVEL` immediately after the launcher returns. The launcher uses `EXIT_STATUS` during cache setup and after each configuration hook. `msbuild.bat` also writes its verification result there. Use a different variable name for any value you need to keep across the call.
 
-Cleanup clears parsed arguments and the diagnostic labels `INFO`, `OKOK`, `WARN`, and `ERROR` in the current scope.
+Cleanup clears `EXIT_STATUS`, `_SRC`, `_DST`, the parsed arguments and the diagnostic labels `INFO`, `OKOK`, `WARN` and `ERROR` in the current scope. If a no-argument launch enables delayed expansion locally, CMD restores the values in effect when `setlocal` ran. The parent can therefore see `EXIT_STATUS=1` even after a successful session.
 
 ## Filesystem changes
 
@@ -147,7 +150,7 @@ During launch, repair requires a full path match with `%__CONDA_PREFIX%\Library\
 
 A failed verification stops the launcher. Success sets `DISTUTILS_USE_SDK=1` before Conda activation. A missing helper produces a warning and activation proceeds without a linker check. The `/cache` workflow returns before the helper call.
 
-When the launcher needs a local scope, it opens it before assigning `__CONDA_PREFIX`. It clears the marker during cleanup and before starting a command or interactive child. You can run `msbuild.bat` again in the activated shell to check the updated `PATH`.
+The launcher clears `__CONDA_PREFIX` before starting a command or interactive child and again during cleanup. In the [no-argument workflow](#open-an-interactive-development-session), CMD can restore the marker in the parent when the local scope ends. In the activated shell, you can run `msbuild.bat` again to check the updated `PATH`.
 
 For an ICU-enabled SQLite build, run `sqlite_msbuild.bat` from the activated shell. The build driver calls its own copy of `msbuild.bat` with `USE_ICU=1` so the [ICU check](msbuild.md#check-conda-icu-before-building-sqlite) can use the active `CONDA_PREFIX`.
 

@@ -59,7 +59,9 @@ For each interactive session, start in a clean CMD prompt in the directory conta
 conda_far.bat
 ```
 
-The launcher activates `Anaconda\`, runs any sibling `config_*.bat` files, and opens FAR Manager if available or an interactive Command Prompt otherwise. For an automated build, call the launcher with `/batch` from your own batch file. This example places both files in the same directory.
+The launcher activates `Anaconda\`, runs any sibling `config_*.bat` files, and opens FAR Manager if available or an interactive Command Prompt otherwise. If delayed expansion was already enabled, the parent prompt stays activated when the child exits. See [interactive session scope](windows/conda_far.md#open-an-interactive-development-session) for the behavior with delayed expansion off.
+
+For an automated build, call the launcher with `/batch` from your own batch file. This example places both files in the same directory.
 
 ```bat
 @echo off
@@ -81,7 +83,7 @@ After cache setup and **before activating the target Conda prefix**, `conda_far.
 
 **MSYS and MSVC both provide `link.exe`.** The MSYS file-link utility can shadow Microsoft's linker in CMD. The checker requires the Microsoft linker beside the active `cl.exe`. It also looks for a conflict that Conda activation could introduce. For example, it checks for `Anaconda.bat` and `Anaconda\Library\usr\bin\link.exe` beside the checker even while CMD still finds the Microsoft linker.
 
-During launch, `conda_far.bat` sets `__CONDA_PREFIX`. Repair requires an exact path match with `%__CONDA_PREFIX%\Library\usr\bin\link.exe`, ignoring case. On a match, the checker deletes any existing `link_.exe` in that directory, renames the validated `link.exe` to `link_.exe` and checks the newly resolved linker against the original `cl.exe` path. These file changes persist even if verification fails.
+Before activation, `conda_far.bat` sets `__CONDA_PREFIX` to the installation it will activate. Repair requires an exact path match with `%__CONDA_PREFIX%\Library\usr\bin\link.exe`, ignoring case. On a match, the checker deletes any existing `link_.exe` in that directory, renames the validated `link.exe` to `link_.exe` and checks the newly resolved linker against the original `cl.exe` path. These file changes persist even if verification fails.
 
 On a successful check, `conda_far.bat` sets `DISTUTILS_USE_SDK=1` for setuptools and activates Conda. A failed check stops activation. With no sibling helper, the launcher warns and proceeds directly to Conda activation. The `/cache` workflow returns before either step. You can run `msbuild.bat` again in the activated shell to check the updated `PATH`. See the [launcher workflow](windows/conda_far.md#msvc-and-the-linker) and [MSVC guide](windows/msbuild.md) for diagnostics.
 
