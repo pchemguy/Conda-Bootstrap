@@ -455,7 +455,7 @@ set "VALID_ENV="
 if exist "%~dp0sqlite_msbuild.bat" if not exist "%~dp0conda_far.bat" (
     set "VALID_ENV=1"
     echo %INFO% Processing USE_ICU=1.
-) 
+)
 if not "%VALID_ENV%"=="1" (
     echo %ERROR% USE_ICU=1, but either sqlite_msbuild.bat is not found or conda_far.bat is found.
     echo %WARN% Execute caller from a proper clean environment.
