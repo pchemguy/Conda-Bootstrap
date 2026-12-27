@@ -29,8 +29,8 @@ Anaconda.bat [/init] [/q] [/nocolor]
 
 | Option | Effect |
 | --- | --- |
-| No options | Create and verify the base environment, apply dependency files, then export inventories. |
-| `/init` | Stop after activating the new base and running its `python.exe --version`. Skip the main YAML, pip requirement files, and both exports. The usual input checks still apply. |
+| No options | Create and verify the base environment, apply dependency files, run postinstall hooks, then export inventories. |
+| `/init` | Stop after activating the new base and running its `python.exe --version`. Skip the main YAML, pip requirement files, postinstall hooks, and both exports. The usual input checks still apply. |
 | `/q` | Omit the extra `-v` on package operations and skip the pause before deleting `%APPDATA%\mamba`. Progress messages and errors are still printed. |
 | `/nocolor` | Use plain-text status labels. Defining `NO_COLOR` or `NOCOLOR` also selects plain text. |
 
@@ -67,7 +67,8 @@ The shipped [bootstrap YAML](Anaconda_bootstrap.yml) selects `conda-forge` with 
 
    The table omits the default `-v` for readability. The pip stages use the commands visible in the activated shell. The earlier uv version check uses the cached executable by absolute path.
 
-6. **Write inventories.** On the Conda route, `conda.bat env export --no-builds` writes `Anaconda_generated.yml`. On either route reaching this stage, `uv.exe pip list` writes `Anaconda.pip.txt` as a human-readable package/version table. Output redirection overwrites existing files of the same name. A failed export can leave a partial file. The bootstrap's local shell settings expire on return.
+6. **Run postinstall hooks.** A full run calls each sibling `Anaconda_extra_*.bat` in the activated environment, in CMD's enumeration order. If you rename the bootstrap to `Project.bat`, use `Project_extra_*.bat`. Return `exit /b 0` on success. A nonzero exit code stops the remaining hooks, skips both exports, and becomes the bootstrap's exit code.
+7. **Write inventories.** On the Conda route, `conda.bat env export --no-builds` writes `Anaconda_generated.yml`. On either route reaching this stage, `uv.exe pip list` writes `Anaconda.pip.txt` as a human-readable package/version table. Output redirection overwrites existing files of the same name. A failed export can leave a partial file. The bootstrap's local shell settings expire on return.
 
 ## NuGet CPython fallback
 

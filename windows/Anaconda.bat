@@ -232,6 +232,26 @@ if not "%ERRORLEVEL%"=="0" (
 )
 
 :: --------------------------------------------------------
+:: Postinstall hooks
+:: --------------------------------------------------------
+echo:
+echo %WARN% ========== Running postinstall hooks ==========
+echo:
+for %%F in ("%~dpn0_extra_*.bat") do (
+    echo %INFO% Running "%%~F"
+    call "%%~F"
+    set "EXIT_STATUS=!ERRORLEVEL!"
+    call :COLOR_SCHEME
+    if not "!EXIT_STATUS!"=="0" (
+        echo %ERROR% Aborting due to failing to apply "%%~F".
+        set "FINAL_EXIT_CODE=!EXIT_STATUS!"
+        goto :CLEANUP
+    )
+)
+echo %OKOK% Applied postinstall hooks.
+echo:
+
+:: --------------------------------------------------------
 :: Export full environment
 :: --------------------------------------------------------
 call :EXPORT_FULL_ENV
