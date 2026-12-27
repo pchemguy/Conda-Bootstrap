@@ -33,7 +33,7 @@ setlocal EnableDelayedExpansion EnableExtensions
 ::  Related Scripts:
 ::      conda_far.bat   - Initializes cache and activates full environment.
 :: ============================================================================
-
+                      
 set "FINAL_EXIT_CODE=1"
 
 echo :========== ========== ========== ========== ==========:
@@ -248,6 +248,7 @@ for %%F in ("%~dpn0_extra_*.bat") do (
         goto :CLEANUP
     )
 )
+echo:
 echo %OKOK% Applied postinstall hooks.
 echo:
 
@@ -963,9 +964,6 @@ if exist "%~dp0conda_far.bat" (
     echo %ERROR% PREREQS - Scripts: Conda wrapper script not found: "%~dp0conda_far.bat". Aborting...
     exit /b 1
 )
-echo:
-
-call :COLOR_SCHEME
 echo:
 
 :: --------------------------------------------------------

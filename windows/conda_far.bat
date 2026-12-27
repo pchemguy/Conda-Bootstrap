@@ -313,10 +313,6 @@ set "FINAL_EXIT_CODE=" & exit /b %FINAL_EXIT_CODE%
 
 :: ============================================================================ PARSE_ARGS BEGIN
 :: ============================================================================
-:: --- Parse arguments ---
-:: Because "shift" destroys %0, original context is preserved by calling this
-:: as a subroutine.
-
 :PARSE_ARGS
 
 echo:
@@ -423,7 +419,7 @@ exit /b 0
 :: ============================================================================
 :CLEAR_VARS
 :: --------------------------------------------------------
-:: Note, CONDA_BAT and MAMBA_BAT are preserved for callers, such as Anaconda.bat.
+:: Keep CONDA_BAT and MAMBA_BAT for callers, such as Anaconda.bat.
 :: --------------------------------------------------------
 
 set "_ARGS="
@@ -444,9 +440,9 @@ set "_DST="
 set "_EXIT_STATUS="
 set "EXIT_STATUS="
 set "DELAYED_EXPANSION="
-set  "INFO="
-set  "OKOK="
-set  "WARN="
+set "INFO="
+set "OKOK="
+set "WARN="
 set "ERROR="
 exit /b 0
 :: ============================================================================
