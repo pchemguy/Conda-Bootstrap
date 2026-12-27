@@ -827,12 +827,14 @@ echo %INFO%
 
 for %%F in ("%~dp0*.req.txt") do (
     echo %INFO% Importing "%%~F"
+    echo:
     pip.exe install %VERBOSE% -r "%%~F"
     set "EXIT_STATUS=!ERRORLEVEL!"
     if not "!EXIT_STATUS!"=="0" (
         echo %ERROR% Failed to import pip environment "pip.exe install %VERBOSE% -r "%%~F"". Aborting...
         exit /b !EXIT_STATUS!
     )
+    echo:
 )
 
 if defined PIP_REQ (
@@ -843,6 +845,7 @@ if defined PIP_REQ (
         echo %ERROR% Failed to import pip environment "uv.exe pip install --system -r "%PIP_REQ%"". Aborting...
         exit /b !EXIT_STATUS!
     )
+    echo:
     echo %OKOK% Imported "%PIP_REQ%" to "%_ENV_PREFIX%".
 )
 
@@ -854,6 +857,7 @@ if defined PIP_TXT (
         echo %ERROR% Failed to import pip environment "uv.exe pip install --system -r "%PIP_TXT%"". Aborting...
         exit /b !EXIT_STATUS!
     )
+    echo:
     echo %OKOK% Imported "%PIP_TXT%" to "%_ENV_PREFIX%".
 )
 
