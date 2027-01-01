@@ -1,5 +1,5 @@
 @echo off
-             
+       
 :: ============================================================================
 ::  Purpose:
 ::    Orchestrates initialization and activation of a minimal Conda-based
@@ -219,6 +219,10 @@ echo:
 echo %OKOK% Conda activation succeeded (Python %PYTHON_VERSION%).
 echo:
 
+:: --- Skip extras during env setup ---
+
+if defined _ARG_PREACTIVATE goto :EXTRA_SKIP
+
 :: --- Activate JAVA ---
 
 if not defined JAVA_HOME (
@@ -257,6 +261,8 @@ for %%F in ("%~dp0config_*.bat") do (
 )
 echo %OKOK% Loaded extra environment settings.
 echo:
+
+:EXTRA_SKIP
 
 :: --- Execute CLI, if defined ---
 
